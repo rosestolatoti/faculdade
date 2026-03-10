@@ -1,84 +1,161 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  Upload, Map as MapIcon, Headphones, Library, BrainCircuit,
+  Upload, Map as MapIcon, Headphones, Library,
+  Github, BookOpen, Sun, Moon, Brain,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useThemeStore } from "@/stores";
+
 import KnowledgeGraph from "@/components/KnowledgeGraph";
-import UploadTab from "@/components/tabs/UploadTab";
-import LibraryTab from "@/components/tabs/LibraryTab";
-import PodcastsTab from "@/components/tabs/PodcastsTab";
-import AudioPlayer from "@/components/AudioPlayer";
+import AudioPlayer    from "@/components/AudioPlayer";
+import UploadTab      from "@/components/tabs/UploadTab";
+import LibraryTab     from "@/components/tabs/LibraryTab";
+import PodcastsTab    from "@/components/tabs/PodcastsTab";
+import ReposTab       from "@/components/tabs/ReposTab";
+import BooksTab       from "@/components/tabs/BooksTab";
 
-type TabId = "upload" | "graph" | "podcasts" | "library";
+type TabId = "upload" | "graph" | "podcasts" | "library" | "repos" | "books";
 
-const NAV_ITEMS: { id: TabId; label: string; icon: typeof Upload }[] = [
-  { id: "upload",   label: "Ingestao de Dados",  icon: Upload    },
-  { id: "graph",    label: "Grafo 3D",            icon: MapIcon   },
-  { id: "podcasts", label: "Podcasts & Aulas",    icon: Headphones},
-  { id: "library",  label: "Resumos & Fichas",    icon: Library   },
+const NAV: { id: TabId; label: string; icon: React.ElementType; accent: string }[] = [
+  { id: "upload",   label: "Ingestão",          icon: Upload,    accent: "#3b82f6" },
+  { id: "graph",    label: "Grafo Neural",       icon: MapIcon,   accent: "#8b5cf6" },
+  { id: "podcasts", label: "Podcasts",           icon: Headphones,accent: "#ec4899" },
+  { id: "library",  label: "Resumos & Fichas",   icon: Library,   accent: "#06b6d4" },
+  { id: "repos",    label: "Repositórios",       icon: Github,    accent: "#f97316" },
+  { id: "books",    label: "Biblioteca",         icon: BookOpen,  accent: "#10b981" },
 ];
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState<TabId>("upload");
+  const [activeTab, setActiveTab] = useState<TabId>("graph");
+  const { theme, toggleTheme, setTheme } = useThemeStore();
+
+  // Aplica tema salvo na primeira renderização
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  const isDark = theme === "dark";
 
   return (
-    <div className="min-h-screen p-6 grid grid-cols-12 gap-6 pb-24">
-      {/* Sidebar */}
-      <aside className="col-span-12 md:col-span-3 lg:col-span-2 space-y-4">
-        <div className="flex items-center gap-3 mb-8 px-2">
-          <BrainCircuit className="text-brand-purple w-8 h-8" />
-          <h1 className="text-xl font-bold bg-gradient-to-r from-brand-blue to-brand-purple bg-clip-text text-transparent">
-            AI Study Hub
-          </h1>
-        </div>
+    <div className="min-h-screen flex flex-col" style={{ background: "var(--bg-base)" }}>
 
-        <nav className="space-y-2">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const isActive = activeTab === id;
-            return (
-              <button
-                key={id}
-                onClick={() => setActiveTab(id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                  isActive
-                    ? "bg-slate-800 text-white shadow-lg border border-slate-700"
-                    : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-200"
-                }`}
+      {/* ══ HEADER GLOBAL ═══════════════════════════════════════════════════ */}
+      <header
+        className="sticky top-0 z-40 border-b"
+        style={{
+          background: "var(--bg-panel)",
+          backdropFilter: "blur(20px) saturate(180%)",
+          borderColor: "var(--border-subtle)",
+        }}
+      >
+        <div className="max-w-screen-2xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+
+          {/* Logo + Nome */}
+          <div className="flex items-center gap-4 shrink-0">
+            <div className="relative">
+              <Brain className="w-8 h-8" style={{ color: "#8b5cf6" }} />
+              <span
+                className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full animate-neural-pulse"
+                style={{ background: "#8b5cf6", boxShadow: "0 0 8px #8b5cf6" }}
+              />
+            </div>
+            <div>
+              <h1
+                className="name-shimmer font-black tracking-tight leading-none"
+                style={{ fontSize: "clamp(1.1rem, 2vw, 1.45rem)", letterSpacing: "-0.03em" }}
               >
-                <Icon className="w-5 h-5" />
-                <span className="font-medium text-sm">{label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
+                FABIO ROSESTOLATO
+              </h1>
+              <p className="text-xs font-medium mt-0.5" style={{ color: "var(--text-muted)", letterSpacing: "0.12em" }}>
+                AI STUDY HUB &nbsp;·&nbsp; MACHINE LEARNING
+              </p>
+            </div>
+          </div>
 
-      {/* Main Content */}
-      <main className="col-span-12 md:col-span-9 lg:col-span-10 glass-panel p-8 relative overflow-hidden min-h-[80vh]">
-        {/* Efeitos decorativos de fundo */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-brand-purple/10 rounded-full blur-3xl -z-10 transform translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand-blue/10 rounded-full blur-3xl -z-10 transform -translate-x-1/2 translate-y-1/2 pointer-events-none" />
+          {/* Nav principal */}
+          <nav className="flex items-center gap-1 flex-1 justify-center overflow-x-auto">
+            {NAV.map(({ id, label, icon: Icon, accent }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setActiveTab(id)}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all"
+                  style={{
+                    background: active ? `${accent}22` : "transparent",
+                    color: active ? accent : "var(--text-muted)",
+                    border: active ? `1px solid ${accent}44` : "1px solid transparent",
+                    boxShadow: active ? `0 0 16px ${accent}18` : "none",
+                  }}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="hidden sm:inline">{label}</span>
+                </button>
+              );
+            })}
+          </nav>
 
+          {/* Toggle Dark/Light */}
+          <button
+            onClick={toggleTheme}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all hover:scale-105 shrink-0"
+            style={{
+              background: "var(--bg-glass)",
+              border: "1px solid var(--border-medium)",
+              color: "var(--text-secondary)",
+            }}
+            title={isDark ? "Mudar para Light Mode" : "Mudar para Dark Mode"}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={isDark ? "moon" : "sun"}
+                initial={{ rotate: -90, opacity: 0 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                exit={{ rotate: 90, opacity: 0 }}
+                transition={{ duration: 0.22 }}
+              >
+                {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" style={{ color: "#f59e0b" }} />}
+              </motion.div>
+            </AnimatePresence>
+            <span className="hidden md:inline text-xs">{isDark ? "Dark" : "Light"}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* ══ CONTEÚDO PRINCIPAL ══════════════════════════════════════════════ */}
+      <main className="flex-1 max-w-screen-2xl mx-auto w-full px-6 py-6 pb-28">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="h-full"
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.18 }}
+            className={`glass-panel p-8 relative overflow-hidden ${activeTab === "graph" ? "min-h-[calc(100vh-12rem)]" : "min-h-[calc(100vh-12rem)]"}`}
           >
+            {/* Efeitos decorativos de fundo */}
+            <div
+              className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full blur-3xl -z-10 pointer-events-none"
+              style={{ background: "rgba(139,92,246,0.06)", transform: "translate(40%, -40%)" }}
+            />
+            <div
+              className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full blur-3xl -z-10 pointer-events-none"
+              style={{ background: "rgba(59,130,246,0.06)", transform: "translate(-40%, 40%)" }}
+            />
+
             {activeTab === "upload"   && <UploadTab />}
             {activeTab === "graph"    && <KnowledgeGraph />}
             {activeTab === "podcasts" && <PodcastsTab />}
             {activeTab === "library"  && <LibraryTab />}
+            {activeTab === "repos"    && <ReposTab />}
+            {activeTab === "books"    && <BooksTab />}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      {/* Player fixo */}
+      {/* ══ PLAYER FIXO ════════════════════════════════════════════════════ */}
       <AudioPlayer />
     </div>
   );
